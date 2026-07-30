@@ -1,5 +1,5 @@
 en:
-  button_send_ticket_reply: "Reply by email"
+  button_send_ticket_reply: "Reply"
   label_send_ticket_reply: "Reply by email"
   field_mail_to: "To"
   field_template: "Template"
@@ -56,3 +56,6 @@ en:
   text_inline_image_hint: "Images can also be dropped directly into the text field to appear embedded in the email."
   text_drag_into_editor: "Drag into the text field to embed this image"
   error_upload_failed: "Upload failed."
+  setting_reply_link_placement: "Position of the reply link"
+  label_reply_link_contextual: "Always in the action bar"
+  label_reply_link_dropdown: "In the ... actions menu"

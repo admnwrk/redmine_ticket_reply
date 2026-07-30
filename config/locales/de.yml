@@ -1,5 +1,5 @@
 de:
-  button_send_ticket_reply: "Per E-Mail antworten"
+  button_send_ticket_reply: "Antworten"
   label_send_ticket_reply: "Per E-Mail antworten"
   field_mail_to: "An"
   field_template: "Vorlage"
@@ -56,3 +56,6 @@ de:
   text_inline_image_hint: "Bilder können auch direkt in das Textfeld gezogen werden und erscheinen dann eingebettet in der Mail."
   text_drag_into_editor: "In das Textfeld ziehen, um das Bild einzubetten"
   error_upload_failed: "Hochladen fehlgeschlagen."
+  setting_reply_link_placement: "Position des Antworten-Links"
+  label_reply_link_contextual: "Dauerhaft in der Aktionsleiste"
+  label_reply_link_dropdown: "Im ...-Aktionsmenue"

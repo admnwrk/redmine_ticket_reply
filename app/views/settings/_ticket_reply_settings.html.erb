@@ -66,3 +66,12 @@
         options_for_select((1..5).map { |n| [n.to_s, n.to_s] }, @settings['journal_preview_count'].presence || '1') %>
   <em class="info">Anzahl der letzten Ticket-Kommentare, die unter dem Antwort-Formular (nur lesend) angezeigt werden.</em>
 </p>
+<p>
+  <label><%= l(:setting_reply_link_placement, default: 'Position des Antworten-Links') %></label>
+  <%= select_tag 'settings[reply_link_placement]',
+        options_for_select([
+          [l(:label_reply_link_contextual, default: 'Dauerhaft in der Aktionsleiste'), 'contextual'],
+          [l(:label_reply_link_dropdown,   default: 'Im ...-Aktionsmenue'),            'dropdown']
+        ], @settings['reply_link_placement'].presence || 'contextual') %>
+  <em class="info">Legt fest, ob der Antworten-Link (inkl. Icon) direkt neben den anderen Ticket-Aktionen steht oder in das Mehr-Aktionen-Menue (<code>...</code>) einsortiert wird.</em>
+</p>
