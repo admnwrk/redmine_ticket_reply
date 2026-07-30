@@ -33,7 +33,7 @@
     <p>
       <label><%= l(:field_mail_to, default: 'An') %> <span class="required">*</span></label>
       <%= text_field_tag 'to', @to, size: 70 %>
-      <em class="info">Mehrere Adressen mit Komma oder Semikolon trennen.</em>
+      <em class="info">Mehrere Adressen mit Komma oder Semikolon trennen. Anzeigename moeglich: <code>Vorname Nachname &lt;vorname.nachname@mail-addres.se&gt;</code> &ndash; enthaelt der Name selbst ein Komma, bitte in Anfuehrungszeichen setzen (<code>"Nachname, Vorname" &lt;…&gt;</code>).</em>
     </p>
     <p>
       <label>CC</label>
@@ -185,8 +185,29 @@
     var ccField  = document.getElementById('cc');
     var ccHint   = document.getElementById('cc-hint');
 
+    // Trennt an "," und ";", laesst beide aber innerhalb von "..." und <...>
+    // stehen - dort gehoeren sie zum Anzeigenamen ("Nachname, Vorname" <a@b.de>).
+    function splitAddresses(value) {
+      var out = [], cur = '', quote = false, angle = false;
+      (value || '').split('').forEach(function (ch) {
+        if (ch === '"') { quote = !quote; cur += ch; return; }
+        if (!quote && ch === '<') { angle = true;  cur += ch; return; }
+        if (!quote && ch === '>') { angle = false; cur += ch; return; }
+        if ((ch === ',' || ch === ';') && !quote && !angle) { out.push(cur); cur = ''; return; }
+        cur += ch;
+      });
+      out.push(cur);
+      return out.map(function (a) { return a.trim(); }).filter(Boolean);
+    }
+
+    // Reine Mailadresse eines Eintrags (ohne Anzeigename).
+    function addrEmail(entry) {
+      var m = /<([^>]*)>\s*$/.exec(entry);
+      return (m ? m[1] : entry).trim();
+    }
+
     function ccAddresses() {
-      return (ccField.value || '').split(/[,;]/).map(function (a) { return a.trim(); }).filter(Boolean);
+      return splitAddresses(ccField.value);
     }
 
     function applyFromMode() {
@@ -194,7 +215,7 @@
       if (fromInfo) { fromInfo.textContent = fromPreview[mode] || ''; }
       if (!ccField || !systemMailbox) { return; }
       var addrs = ccAddresses();
-      var has = addrs.some(function (a) { return a.toLowerCase() === systemMailbox.toLowerCase(); });
+      var has = addrs.some(function (a) { return addrEmail(a).toLowerCase() === systemMailbox.toLowerCase(); });
       if (mode === 'user_address') {
         if (!has) { ccField.value = addrs.concat([systemMailbox]).join(', '); }
         if (ccHint) { ccHint.style.display = ''; }

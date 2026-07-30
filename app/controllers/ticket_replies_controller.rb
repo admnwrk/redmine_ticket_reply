@@ -39,7 +39,7 @@ class TicketRepliesController < ApplicationController
     # Ticket-Zuordnung nachfolgender Antworten leer.
     if @from_mode == 'user_address' && system_mailbox_address.present?
       cc_list = split_addrs(@cc)
-      unless cc_list.any? { |a| a.casecmp?(system_mailbox_address) }
+      unless cc_list.any? { |a| addr_email(a).casecmp?(system_mailbox_address) }
         cc_list << system_mailbox_address
         @cc = cc_list.join(', ')
       end
@@ -243,9 +243,12 @@ class TicketRepliesController < ApplicationController
     c = contact
     return '' unless c
     own    = own_addresses
-    sender = c.mail_from.to_s.downcase.strip
+    sender = addr_email(c.mail_from.to_s.strip).downcase
     recips = split_addrs(c.mail_to.to_s) + split_addrs(c.mail_cc.to_s)
-    recips.reject { |a| own.include?(a.downcase) || a.downcase == sender }
+    recips.reject { |a|
+            mail = addr_email(a).downcase
+            own.include?(mail) || mail == sender
+          }
           .uniq
           .join(', ')
   end
@@ -312,22 +315,84 @@ class TicketRepliesController < ApplicationController
     dom   = internal_domain
     addrs = split_addrs(to)
     return 'external' if dom.blank? || addrs.empty?
-    addrs.all? { |a| a.downcase.end_with?("@#{dom}") } ? 'internal' : 'external'
+    addrs.all? { |a| addr_email(a).downcase.end_with?("@#{dom}") } ? 'internal' : 'external'
   end
 
   def mail_subject
     "[#{@issue.project.name} - #{@issue.tracker.name} ##{@issue.id}] #{@issue.subject}"
   end
 
+  # Zerlegt eine Empfaengerliste an "," und ";". Beide Trennzeichen duerfen
+  # innerhalb eines Anzeigenamens vorkommen, solange dieser in Anfuehrungszeichen
+  # steht ("Nachname, Vorname" <a@b.de>), bzw. innerhalb der spitzen Klammern -
+  # deshalb wird zeichenweise geparst statt stumpf gesplittet.
   def split_addrs(str)
-    str.to_s.split(/[,;]/).map(&:strip).reject(&:blank?)
+    out      = []
+    current  = +''
+    in_quote = false
+    in_angle = false
+    escaped  = false
+
+    str.to_s.each_char do |ch|
+      if escaped
+        current << ch
+        escaped = false
+        next
+      end
+
+      case ch
+      when '\\'
+        current << ch
+        escaped = true if in_quote
+      when '"'
+        in_quote = !in_quote
+        current << ch
+      when '<'
+        in_angle = true unless in_quote
+        current << ch
+      when '>'
+        in_angle = false unless in_quote
+        current << ch
+      when ',', ';'
+        if in_quote || in_angle
+          current << ch
+        else
+          out << current
+          current = +''
+        end
+      else
+        current << ch
+      end
+    end
+    out << current
+
+    out.map(&:strip).reject(&:blank?)
   end
 
-  # Liefert die nicht valide formatierten Adressen zurueck (leeres Array = alles ok).
-  # URI::MailTo::EMAIL_REGEXP ist \A..\z-verankert, schliesst Steuerzeichen
-  # (CR/LF) und Header-Injection aus.
+  # Reine Mailadresse eines Eintrags, der auch als "Vorname Nachname <a@b.de>"
+  # vorliegen kann. Fuer Vergleiche (eigene Postfaecher, interne Domaene) und
+  # als Grundlage der Format-Pruefung.
+  def addr_email(entry)
+    Mail::Address.new(entry.to_s).address.presence || entry.to_s
+  rescue StandardError
+    entry.to_s
+  end
+
+  # Liefert die nicht valide formatierten Eintraege zurueck (leeres Array = alles ok).
+  # Geprueft wird die Mailadresse selbst gegen URI::MailTo::EMAIL_REGEXP (\A..\z-
+  # verankert) und zusaetzlich der komplette Eintrag auf Steuerzeichen - damit
+  # bleibt Header-Injection auch ueber den Anzeigenamen ausgeschlossen.
   def invalid_addresses(list)
-    list.reject { |a| a.to_s.match?(URI::MailTo::EMAIL_REGEXP) }
+    list.reject do |entry|
+      raw = entry.to_s
+      next true if raw.match?(URI::MailTo::EMAIL_REGEXP) # nackte Adresse: ok
+
+      email = addr_email(raw)
+      email.present? &&
+        email != raw &&
+        email.match?(URI::MailTo::EMAIL_REGEXP) &&
+        !raw.match?(/[\r\n\x00]/)
+    end
   end
 
   # ---- Markup / Vorschau --------------------------------------------------
