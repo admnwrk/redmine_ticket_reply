@@ -207,6 +207,8 @@ HTML-Teil enthält die formatierte Fassung, der Text-Teil die Markup-Quelle.
 
 ## Versionen
 
+- **1.8.0** – Mail-Protokoll: Jede über das Plugin gesendete Mail wird protokolliert (Zeitpunkt, Absender, An/CC, Anzahl BCC-Empfänger, Betreff, Ticket, Benutzer, auch Fehlversuche) und für Admins unter *Administration → Mail-Protokoll* angezeigt; zusätzlich als Zeile in `log/ticket_reply.log`. Aufbewahrung 90 Tage, einstellbar bis 180. **Erfordert eine DB-Migration.**
+
 - **1.7.2** – Standardbetreff der Mail ohne Projekt: `[#123] Betreff`.
 
 - **1.7.1** – Standardbetreff der Mail ohne Tracker: `[Projekt #123] Betreff`.

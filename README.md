@@ -190,6 +190,8 @@ version, the text part the markup source.
 
 ## Versions
 
+- **1.8.0** – Mail log: every mail sent via the plugin is recorded (time, sender, To/CC, number of BCC recipients, subject, ticket, user, failures too) and shown to admins under *Administration → Mail log*; also written to `log/ticket_reply.log`. Retention 90 days, configurable up to 180. **Requires a DB migration.**
+
 - **1.7.2** – Default mail subject without project: `[#123] Subject`.
 
 - **1.7.1** – Default mail subject without tracker: `[Project #123] Subject`.

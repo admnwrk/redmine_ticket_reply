@@ -6,7 +6,7 @@ Redmine::Plugin.register :redmine_ticket_reply do
   url         'https://github.com/admnwrk/redmine_ticket_reply'
   description 'Sendet aus einem Ticket heraus E-Mails an frei waehlbare Empfaenger (To/CC/BCC) ' \
               'mit eigener Vorlage fuer interne und externe Empfaenger.'
-  version     '1.7.2'
+  version     '1.8.0'
   requires_redmine version_or_higher: '4.2.0'
 
   settings(
@@ -24,7 +24,8 @@ Redmine::Plugin.register :redmine_ticket_reply do
       'close_status'          => '',                                       # Statusname beim Schliessen (leer => Auto)
       'own_addresses'         => '',                                       # eigene Postfaecher/Aliase (aus Reply-All entfernen)
       'journal_preview_count' => '1',                                      # letzte Journal-Eintraege unter dem Formular (1-5)
-      'reply_link_placement'  => 'contextual'                              # 'contextual' = dauerhaft in der Aktionsleiste, 'dropdown' = im ...-Menue
+      'reply_link_placement'  => 'contextual',                             # 'contextual' = dauerhaft in der Aktionsleiste, 'dropdown' = im ...-Menue
+      'log_retention_days'    => '90'                                      # Aufbewahrung Mail-Protokoll in Tagen (1-180)
     },
     partial: 'settings/ticket_reply_settings'
   )
@@ -32,6 +33,11 @@ Redmine::Plugin.register :redmine_ticket_reply do
   project_module :ticket_reply do
     permission :send_ticket_reply, { ticket_replies: %i[new create] }
   end
+
+  menu :admin_menu, :ticket_reply_logs,
+       { controller: 'ticket_reply_logs', action: 'index' },
+       caption: :label_ticket_reply_logs,
+       html: { class: 'icon icon-email' }
 end
 
 require_relative 'lib/redmine_ticket_reply/view_hook'

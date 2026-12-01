@@ -13,3 +13,5 @@ post 'issues/:issue_id/ticket_reply/preview_email',
 post 'issues/:issue_id/ticket_reply/upload',
      to: 'ticket_replies#upload_attachment',
      as: 'upload_ticket_reply_attachment'
+
+get 'admin/ticket_reply_logs', to: 'ticket_reply_logs#index', as: 'ticket_reply_logs'

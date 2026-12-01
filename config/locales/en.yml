@@ -59,3 +59,8 @@ en:
   setting_reply_link_placement: "Position of the reply link"
   label_reply_link_contextual: "Always in the action bar"
   label_reply_link_dropdown: "In the ... actions menu"
+  label_ticket_reply_logs: "Mail log"
+  label_ticket_reply_log_entry: "Entry"
+  label_ticket_reply_log_address: "Address"
+  setting_log_retention_days: "Mail log retention (days)"
+  text_ticket_reply_logs_retention: "Entries are deleted automatically after %{days} days (configurable in the plugin settings, at most 180 days)."

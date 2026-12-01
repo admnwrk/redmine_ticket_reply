@@ -106,8 +106,11 @@ class TicketRepliesController < ApplicationController
       "via #{TicketReplyMailer.delivery_method} (#{TicketReplyMailer.smtp_settings[:address] rescue 'n/a'})"
     )
 
+    @send_attempt = { message: message, from_addr: from_addr }
     delivery.deliver_now
     Rails.logger.info("[TicketReply] Issue ##{@issue.id}: gesendet, Message-ID=#{message.message_id}")
+    record_send_log('sent')
+    @send_logged = true
 
     # Mail ist raus. Notiz protokollieren und ggf. schliessen (best effort).
     note = build_send_note(files, history_text.present?, close_request)
@@ -123,6 +126,8 @@ class TicketRepliesController < ApplicationController
   rescue StandardError => e
     Rails.logger.error("[TicketReply] FEHLER beim Senden (Issue ##{@issue&.id}): #{e.class}: #{e.message}")
     Rails.logger.error(e.backtrace.first(5).join("\n")) if e.backtrace
+    # Nur wenn der Versand selbst scheiterte (nicht, wenn danach z. B. die Notiz scheitert).
+    record_send_log('failed', e) if @send_attempt && !@send_logged
     # Nur generische Meldung an den Benutzer; Details ausschliesslich im Log.
     flash.now[:error] = l(:error_reply_failed, default: 'Senden fehlgeschlagen. Details siehe Server-Log.')
     render :new
@@ -211,6 +216,23 @@ class TicketRepliesController < ApplicationController
 
   def authorize_reply
     deny_access unless User.current.allowed_to?(:send_ticket_reply, @issue.project)
+  end
+
+  # Versandprotokoll (Administration -> Mail-Protokoll). BCC nur als Anzahl.
+  def record_send_log(status, error = nil)
+    message = @send_attempt[:message]
+    TicketReplyLog.record!(
+      issue_id:    @issue.id,
+      user_id:     User.current.id,
+      mail_from:   Array(message.from).join(', ').presence || @send_attempt[:from_addr].to_s,
+      mail_to:     split_addrs(@to).join(', '),
+      mail_cc:     split_addrs(@cc).join(', '),
+      bcc_count:   split_addrs(@bcc).size,
+      subject:     @subject,
+      message_id:  (message.message_id if status == 'sent'),
+      status:      status,
+      error_class: error&.class&.name
+    )
   end
 
   def plugin_setting(key)

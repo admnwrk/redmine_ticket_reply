@@ -59,3 +59,8 @@ de:
   setting_reply_link_placement: "Position des Antworten-Links"
   label_reply_link_contextual: "Dauerhaft in der Aktionsleiste"
   label_reply_link_dropdown: "Im ...-Aktionsmenue"
+  label_ticket_reply_logs: "Mail-Protokoll"
+  label_ticket_reply_log_entry: "Eintrag"
+  label_ticket_reply_log_address: "Adresse"
+  setting_log_retention_days: "Aufbewahrung Mail-Protokoll (Tage)"
+  text_ticket_reply_logs_retention: "Einträge werden nach %{days} Tagen automatisch gelöscht (einstellbar in den Plugin-Einstellungen, höchstens 180 Tage)."

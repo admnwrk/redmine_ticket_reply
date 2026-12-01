@@ -1,0 +1,57 @@
+<h2><%= l(:label_ticket_reply_logs, default: 'Mail-Protokoll') %></h2>
+
+<p class="info">
+  <%= l(:text_ticket_reply_logs_retention, days: @retention_days,
+        default: 'Einträge werden nach %{days} Tagen automatisch gelöscht (einstellbar in den Plugin-Einstellungen, höchstens 180 Tage).') %>
+</p>
+
+<%= form_tag(ticket_reply_logs_path, method: :get, id: 'ticket-reply-log-filter') do %>
+  <fieldset class="box">
+    <legend><%= l(:label_filter_plural) %></legend>
+    <label><%= l(:label_date_from, default: 'Von') %>
+      <%= date_field_tag 'from', @from, size: 10 %></label>
+    <label><%= l(:label_date_to, default: 'Bis') %>
+      <%= date_field_tag 'to', @to, size: 10 %></label>
+    <label><%= l(:label_issue) %> #
+      <%= text_field_tag 'issue_id', @issue_id, size: 8 %></label>
+    <label><%= l(:label_ticket_reply_log_address, default: 'Adresse') %>
+      <%= text_field_tag 'address', @address, size: 30 %></label>
+    <%= submit_tag l(:button_apply), name: nil %>
+    <%= link_to l(:button_clear), ticket_reply_logs_path, class: 'icon icon-reload' %>
+  </fieldset>
+<% end %>
+
+<% if @logs.empty? %>
+  <p class="nodata"><%= l(:label_no_data) %></p>
+<% else %>
+  <div class="autoscroll">
+  <table class="list">
+    <thead>
+      <tr>
+        <th><%= l(:label_ticket_reply_log_entry, default: 'Eintrag') %></th>
+        <th><%= l(:label_issue) %></th>
+        <th><%= l(:label_user) %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% tz = User.current.time_zone %>
+      <% @logs.each do |log| %>
+        <tr class="<%= cycle('odd', 'even') %><%= ' failed' unless log.sent? %>">
+          <td style="text-align:left; white-space:normal;">
+            <% if log.sent? %>
+              <%= log.to_line(tz ? log.sent_at.in_time_zone(tz) : log.sent_at.localtime) %>
+            <% else %>
+              <strong><%= log.to_line(tz ? log.sent_at.in_time_zone(tz) : log.sent_at.localtime) %></strong>
+            <% end %>
+          </td>
+          <td><%= log.issue ? link_to("##{log.issue_id}", issue_path(log.issue_id)) : (log.issue_id ? "##{log.issue_id}" : '') %></td>
+          <td><%= log.user ? link_to_user(log.user) : '' %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  </div>
+  <span class="pagination"><%= pagination_links_full @log_pages, @log_count %></span>
+<% end %>
+
+<% html_title(l(:label_ticket_reply_logs, default: 'Mail-Protokoll')) %>

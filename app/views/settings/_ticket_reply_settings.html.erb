@@ -75,3 +75,8 @@
         ], @settings['reply_link_placement'].presence || 'contextual') %>
   <em class="info">Legt fest, ob der Antworten-Link (inkl. Icon) direkt neben den anderen Ticket-Aktionen steht oder in das Mehr-Aktionen-Menue (<code>...</code>) einsortiert wird.</em>
 </p>
+<p>
+  <label><%= l(:setting_log_retention_days, default: 'Aufbewahrung Mail-Protokoll (Tage)') %></label>
+  <%= number_field_tag 'settings[log_retention_days]', @settings['log_retention_days'].presence || '90', min: 1, max: 180 %>
+  <em class="info">Einträge im Mail-Protokoll (Administration &rarr; Mail-Protokoll) werden nach dieser Zahl von Tagen gelöscht. Standard 90, höchstens 180; größere Werte werden auf 180 begrenzt.</em>
+</p>
