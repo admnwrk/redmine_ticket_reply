@@ -190,6 +190,8 @@ version, the text part the markup source.
 
 ## Versions
 
+- **1.7.1** – Default mail subject without tracker: `[Project #123] Subject`.
+
 - **1.3.0** – Security hardening: ticket visibility is enforced
   (`@issue.visible?`), all recipient addresses are validated (format + control
   characters), CR/LF is stripped from the subject, and error messages no longer

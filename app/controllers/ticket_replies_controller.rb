@@ -319,7 +319,7 @@ class TicketRepliesController < ApplicationController
   end
 
   def mail_subject
-    "[#{@issue.project.name} - #{@issue.tracker.name} ##{@issue.id}] #{@issue.subject}"
+    "[#{@issue.project.name} ##{@issue.id}] #{@issue.subject}"
   end
 
   # Zerlegt eine Empfaengerliste an "," und ";". Beide Trennzeichen duerfen

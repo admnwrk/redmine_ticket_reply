@@ -207,6 +207,8 @@ HTML-Teil enthält die formatierte Fassung, der Text-Teil die Markup-Quelle.
 
 ## Versionen
 
+- **1.7.1** – Standardbetreff der Mail ohne Tracker: `[Projekt #123] Betreff`.
+
 - **1.3.0** – Sicherheitshärtung: Ticket-Sichtbarkeit wird erzwungen
   (`@issue.visible?`), alle Empfängeradressen werden validiert (Format +
   Steuerzeichen), CR/LF wird aus dem Betreff entfernt, und Fehlermeldungen
