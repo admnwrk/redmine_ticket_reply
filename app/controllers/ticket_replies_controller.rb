@@ -616,7 +616,7 @@ class TicketRepliesController < ApplicationController
   # ---- Letzte Journal-Eintraege (read-only unter dem Formular) -------------
   def journal_preview_count
     n = plugin_setting('journal_preview_count').to_i
-    n.between?(1, 5) ? n : 1
+    n.between?(1, 10) ? n : 1
   end
 
   # Neueste zuerst. Nur Eintraege mit Notiz; private Notizen nur, wenn der

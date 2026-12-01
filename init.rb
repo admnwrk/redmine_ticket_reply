@@ -6,7 +6,7 @@ Redmine::Plugin.register :redmine_ticket_reply do
   url         'https://github.com/admnwrk/redmine_ticket_reply'
   description 'Sendet aus einem Ticket heraus E-Mails an frei waehlbare Empfaenger (To/CC/BCC) ' \
               'mit eigener Vorlage fuer interne und externe Empfaenger.'
-  version     '1.8.0'
+  version     '1.8.1'
   requires_redmine version_or_higher: '4.2.0'
 
   settings(
@@ -23,7 +23,7 @@ Redmine::Plugin.register :redmine_ticket_reply do
       'default_signature'     => '',                                       # Fallback, wenn User keine hat
       'close_status'          => '',                                       # Statusname beim Schliessen (leer => Auto)
       'own_addresses'         => '',                                       # eigene Postfaecher/Aliase (aus Reply-All entfernen)
-      'journal_preview_count' => '1',                                      # letzte Journal-Eintraege unter dem Formular (1-5)
+      'journal_preview_count' => '1',                                      # letzte Journal-Eintraege unter dem Formular (1-10)
       'reply_link_placement'  => 'contextual',                             # 'contextual' = dauerhaft in der Aktionsleiste, 'dropdown' = im ...-Menue
       'log_retention_days'    => '90'                                      # Aufbewahrung Mail-Protokoll in Tagen (1-180)
     },
